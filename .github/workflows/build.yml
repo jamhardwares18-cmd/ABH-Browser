@@ -88,7 +88,7 @@ jobs:
           plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
           android {
             namespace = "com.example.ytdl"; compileSdk = 34
-            defaultConfig { applicationId = "com.abh.browser"; minSdk = 29; targetSdk = 34; versionCode = (project.findProperty("vCode") as String?)?.toIntOrNull() ?: 1; versionName = "4.6"; ndk { abiFilters += listOf("arm64-v8a") } }
+            defaultConfig { applicationId = "com.abh.browser"; minSdk = 29; targetSdk = 34; versionCode = (project.findProperty("vCode") as String?)?.toIntOrNull() ?: 1; versionName = "4.8"; ndk { abiFilters += listOf("arm64-v8a") } }
             signingConfigs { create("abh") { storeFile = rootProject.file("abh.keystore"); storePassword = "abhbrowser"; keyAlias = "abh"; keyPassword = "abhbrowser" } }
             buildTypes { getByName("debug") { signingConfig = signingConfigs.getByName("abh") } }
             compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -239,7 +239,7 @@ jobs:
                 <LinearLayout android:id="@+id/rowMaxDl" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Simultaneous downloads" android:textSize="17sp"/><TextView android:id="@+id/maxDlVal" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="3" android:textSize="13sp"/></LinearLayout>
                 <LinearLayout android:id="@+id/rowBattery" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Keep downloading in background" android:textSize="17sp"/><TextView android:id="@+id/batteryVal" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="" android:textSize="13sp"/></LinearLayout>
                 <LinearLayout android:id="@+id/rowUpdate" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Update downloader engine" android:textSize="17sp"/><TextView android:id="@+id/v2" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Run this if downloads fail" android:textSize="13sp"/></LinearLayout>
-                <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="abh browser" android:textSize="17sp"/><TextView android:id="@+id/v3" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version 4.6 (tap for page info)" android:textSize="13sp"/></LinearLayout>
+                <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="abh browser" android:textSize="17sp"/><TextView android:id="@+id/v3" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version 4.8 (tap for page info)" android:textSize="13sp"/></LinearLayout>
               </LinearLayout></ScrollView>
             </LinearLayout>
             <LinearLayout android:id="@+id/tabsPage" android:tag="bg" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:clickable="true" android:visibility="gone">
@@ -352,7 +352,7 @@ jobs:
           class HttpCodeException(val code: Int) : Exception("Server returned HTTP $code")
           class UploadEntry(val relPath: String, val size: Long, val file: File?, val uri: Uri?)
           class PickItem(val name: String, val isDir: Boolean, val size: Long, val file: File?, val uri: Uri?, val isBack: Boolean = false, var checked: Boolean = false)
-          class Tab(val web: WebView) { var entry = ""; var mode = -1; var home = true; var profile = ""; var thumb: Bitmap? = null }
+          class Tab(val web: WebView) { var sawLogin = false; var askedSave = false; var entry = ""; var mode = -1; var home = true; var profile = ""; var thumb: Bitmap? = null }
           class DlItem(var title: String, @Volatile var state: Int, @Volatile var progress: Int, var uri: String?, var mime: String?, @Volatile var msg: String) {
            var name = ""; var id = nextDlId(); var kind = 0; var link = ""; var page = ""; var audio = false; var fmt = ""; var ua: String? = null
            @Volatile var total = 0L; @Volatile var done = 0L; @Volatile var sizeLabel = ""; @Volatile var stop = 0; @Volatile var gen = 0
@@ -431,7 +431,7 @@ jobs:
             content = findViewById(R.id.content); home = findViewById(R.id.home); tabCount = findViewById(R.id.tabCount); fab = findViewById(R.id.fab)
             pageBar = findViewById(R.id.pageBar); dlPage = findViewById(R.id.dlPage); setPage = findViewById(R.id.setPage); tabsPage = findViewById(R.id.tabsPage)
             dlList = findViewById(R.id.dlList); tabsGrid = findViewById(R.id.tabsGrid)
-            theme = prefs.getInt("theme", 0); orient = prefs.getInt("orient", 0); desktop = prefs.getBoolean("desktop", false); cookiesOn = prefs.getBoolean("cookies", false); dmethod = prefs.getInt("dmethod", 0); loadItems()
+            theme = prefs.getInt("theme", 0); orient = prefs.getInt("orient", 0); desktop = prefs.getBoolean("desktop", false); cookiesOn = prefs.getBoolean("cookies", false); dmethod = prefs.getInt("dmethod", 0); askLogin = prefs.getBoolean("askLogin", true); loadItems()
             dlAdapter = DlAdapter(); dlList.adapter = dlAdapter; dlList.emptyView = findViewById(R.id.dlEmpty)
             dlList.setOnItemClickListener { _, _, p, _ -> val d = shownCache.getOrNull(p); if (d != null && d.state == 2) openFile(d) }
             tabsAdapter = TabsAdapter(); tabsGrid.adapter = tabsAdapter
@@ -634,7 +634,7 @@ jobs:
             w.setDownloadListener { url, userAgent, contentDisposition, mimetype, _ -> startDirect(url, userAgent, contentDisposition, mimetype, w.url ?: url, pf) }
             w.webViewClient = object : WebViewClient() {
              override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean { val u = request?.url?.toString() ?: return false; if (isAudioUrl(u)) { val th = if (System.currentTimeMillis() - pendingClickTime < 5000) pendingClickName else ""; startDirectNamed(u, th, view?.url ?: u, pf, "", true, view?.settings?.userAgentString ?: currentWebUa()); return true }; return false }
-             override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) { if (view != null && tabs.getOrNull(cur)?.web == view && url != null) urlBox.setText(url); forceDesktopViewport(view); injectSiteHelper(view) }
+             override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) { if (view != null && url != null) loginWatch(view, url); if (view != null && tabs.getOrNull(cur)?.web == view && url != null) urlBox.setText(url); forceDesktopViewport(view); injectSiteHelper(view) }
              override fun onPageCommitVisible(view: WebView?, url: String?) { if (desktop && view != null) applyWeb(view); forceDesktopViewport(view); injectSiteHelper(view) }
              override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) { if (view != null) mediaLog.remove(System.identityHashCode(view)) }
              override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): android.webkit.WebResourceResponse? {
@@ -668,7 +668,7 @@ jobs:
            private fun captureThumb(t: Tab) { if (t.home) return; val v = t.web; if (v.width <= 0 || v.height <= 0) return; try { val tw = 360; val sc = tw.toFloat() / v.width.toFloat(); val bmp = Bitmap.createBitmap(tw, (v.height * sc).toInt().coerceIn(120, 640), Bitmap.Config.RGB_565); val c = Canvas(bmp); c.scale(sc, sc); v.draw(c); t.thumb = bmp } catch (e: Exception) { } }
            private fun showTab(i: Int) { if (cur != i && cur in tabs.indices) captureThumb(tabs[cur]); cur = i; for (j in content.childCount - 1 downTo 0) if (content.getChildAt(j) is WebView) content.removeViewAt(j); content.addView(tabs[i].web, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)); layoutWeb(tabs[i].web); syncTabMode(tabs[i]); refresh() }
            private fun refresh() { val t = tabs[cur]; home.visibility = if (t.home) View.VISIBLE else View.GONE; urlBox.setText(if (t.home) "" else (t.web.url ?: "")); tabCount.text = tabs.size.toString(); val pr = t.web.progress; pageBar.progress = pr; pageBar.visibility = if (!t.home && pr in 1..99) View.VISIBLE else View.GONE; setBarsHidden(false); updateFab() }
-           private fun open(raw: String) { val s = raw.trim(); if (s.isEmpty()) return; val url = when { s.startsWith("http://") || s.startsWith("https://") -> s; !s.contains(" ") && s.contains(".") -> "https://$s"; else -> "https://www.google.com/search?q=" + Uri.encode(s) }; if (tabs[cur].home && multiProfile) { val key = siteKey(Uri.parse(url).host ?: ""); val ac = accountsFor(key); if (ac.isNotEmpty()) { chooseLogin(url, key, ac); return } }; openDirect(url) }
+           private fun open(raw: String) { val s = raw.trim(); if (s.isEmpty()) return; val url = when { s.startsWith("http://") || s.startsWith("https://") -> s; !s.contains(" ") && s.contains(".") -> "https://$s"; else -> "https://www.google.com/search?q=" + Uri.encode(s) }; val isUrlInput = s.startsWith("http://") || s.startsWith("https://") || (!s.contains(" ") && s.contains(".")); if (tabs[cur].home && multiProfile && isUrlInput) { val key = siteKey(Uri.parse(url).host ?: ""); val ac = accountsFor(key); if (ac.isNotEmpty() || askLogin) { chooseLogin(url, key, ac); return } }; openDirect(url) }
            private fun openDirect(url: String) { val t = tabs[cur]; if (t.entry.isEmpty()) t.entry = siteKey(Uri.parse(url).host ?: ""); t.home = false; t.web.loadUrl(url); refresh(); urlBox.setText(url) }
            private fun showTabs() { if (tabs.getOrNull(cur) != null) captureThumb(tabs[cur]); tabsGrid.numColumns = if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 3 else 2; findViewById<TextView>(R.id.tabsTitle).text = "Tabs (${tabs.size})"; tabsAdapter.notifyDataSetChanged(); showPage(tabsPage) }
 
@@ -686,10 +686,19 @@ jobs:
            }
            private fun chooseLogin(url: String, key: String, accts: List<JSONObject>) {
             val labels = ArrayList<String>(); for (o in accts) labels.add(o.optString("l").ifEmpty { "Login" })
-            labels.add("+ New login (sign in with another ID)"); labels.add("Open without a saved login")
+            labels.add("+ New login (name it, then sign in)"); labels.add("Open without a saved login")
             dlg().setTitle("Which login for " + key + "?").setItems(labels.toTypedArray()) { _, i ->
              if (i < accts.size) openInProfile(url, accts[i].optString("p"))
-             else { openInProfile(url, "t" + System.currentTimeMillis()); if (i == accts.size) toast("Sign in, then Menu > Save login for this site") }
+             else if (i == accts.size) newLoginFlow(url, key)
+             else openInProfile(url, "t" + System.currentTimeMillis())
+            }.setNegativeButton("Cancel", null).show()
+           }
+           private fun newLoginFlow(url: String, key: String) {
+            val et = EditText(this).apply { hint = "e.g. your email or a name"; isSingleLine = true; setTextColor(col.text); setHintTextColor(col.sec); setPadding(dp(20), dp(12), dp(20), dp(12)) }
+            dlg().setTitle("Name this login").setMessage("Next time you open " + key + " you can pick this name. Then sign in on the page.").setView(et).setPositiveButton("Open") { _, _ ->
+             val label = et.text.toString().trim().ifEmpty { "Login" }; val pn = "L" + System.currentTimeMillis()
+             val arr = loadAccounts(); arr.put(JSONObject().put("p", pn).put("l", label).put("s", JSONArray().put(key))); saveAccounts(arr)
+             openInProfile(url, pn)
             }.setNegativeButton("Cancel", null).show()
            }
            private fun openInProfile(url: String, prof: String) {
@@ -697,6 +706,22 @@ jobs:
             newTab(prof); val nt = tabs.last(); nt.entry = siteKey(Uri.parse(url).host ?: ""); nt.mode = curMode()
             if (oldTab != null && oldTab.home && tabs.size > 1) { tabs.remove(oldTab); content.removeView(oldTab.web); try { oldTab.web.destroy() } catch (e: Exception) { }; deleteProfileLater(oldTab.profile) }
             cur = -1; showTab(tabs.indexOf(nt)); openDirect(url)
+           }
+           private val loginRe = Regex("(login|log-in|signin|sign-in|sign_in|signup|session|servicelogin|oauth|identifier|accounts\\.)", RegexOption.IGNORE_CASE)
+           private fun loginWatch(view: WebView, url: String) {
+            val t = tabs.firstOrNull { it.web === view } ?: return
+            if (!multiProfile || t.profile.isEmpty() || t.askedSave || t.home || !url.startsWith("http")) return
+            val u = Uri.parse(url); val where = (u.host ?: "") + (u.path ?: "")
+            if (loginRe.containsMatchIn(where)) { t.sawLogin = true; return }
+            if (t.sawLogin) {
+             t.askedSave = true
+             if (t.profile in savedProfileNames()) return
+             mainHandler.postDelayed({ if (tabs.getOrNull(cur) === t) askSaveLogin(t) }, 1500)
+            }
+           }
+           private fun askSaveLogin(t: Tab) {
+            val key = siteKey(Uri.parse(t.web.url ?: "").host ?: "")
+            dlg().setTitle("Save this login?").setMessage("You just signed in on " + key + ". Save it, so next time you can choose this login when you open " + key + ".").setPositiveButton("Save") { _, _ -> saveLoginDialog() }.setNegativeButton("Not now", null).show()
            }
            private fun saveLoginDialog() {
             val t = tabs.getOrNull(cur)
@@ -1252,7 +1277,7 @@ jobs:
             }.start()
            }
 
-            private var dmethod = 0; private val scanCount = java.util.concurrent.atomic.AtomicInteger(0); private var svcOn = false; private var lastNotifText = ""
+            private var askLogin = true; private var dmethod = 0; private val scanCount = java.util.concurrent.atomic.AtomicInteger(0); private var svcOn = false; private var lastNotifText = ""
            private val ticker = object : Runnable { override fun run() { try { tickService() } catch (e: Exception) { }; mainHandler.postDelayed(this, 1500) } }
            private fun applyMaxDl() { val n = prefs.getInt("maxdl", 3).coerceIn(1, 10); try { if (n > exec.maximumPoolSize) { exec.maximumPoolSize = n; exec.corePoolSize = n } else { exec.corePoolSize = n; exec.maximumPoolSize = n } } catch (e: Exception) { } }
            private fun askNotifPerm() { if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) try { requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 82) } catch (e: Exception) { } }
@@ -1333,12 +1358,13 @@ jobs:
            private fun showMenu(anchor: View) {
             val pm = PopupMenu(ContextThemeWrapper(this, if (dark) android.R.style.Theme_Material else android.R.style.Theme_Material_Light), anchor)
             pm.menu.add(0, 1, 0, if (desktop) "Desktop mode: ON" else "Desktop mode: OFF"); pm.menu.add(0, 6, 1, if (orient == 1) "Landscape mode: ON" else "Landscape mode: OFF")
-            pm.menu.add(0, 2, 2, "Downloads"); pm.menu.add(0, 7, 3, "Upload folder to GitHub"); pm.menu.add(0, 3, 4, "Bookmarks"); pm.menu.add(0, 4, 5, "Share link"); pm.menu.add(0, 5, 6, "Settings"); pm.menu.add(0, 8, 7, if (prefs.getBoolean("fabOn", true)) "Download button: ON" else "Download button: OFF"); pm.menu.add(0, 9, 8, "Save login for this site"); pm.menu.add(0, 10, 9, "Saved logins")
+            pm.menu.add(0, 2, 2, "Downloads"); pm.menu.add(0, 7, 3, "Upload folder to GitHub"); pm.menu.add(0, 3, 4, "Bookmarks"); pm.menu.add(0, 4, 5, "Share link"); pm.menu.add(0, 5, 6, "Settings"); pm.menu.add(0, 8, 7, if (prefs.getBoolean("fabOn", true)) "Download button: ON" else "Download button: OFF"); pm.menu.add(0, 9, 8, "Save login for this site"); pm.menu.add(0, 10, 9, "Saved logins"); pm.menu.add(0, 11, 10, if (askLogin) "Ask login on new tab: ON" else "Ask login on new tab: OFF")
             pm.setOnMenuItemClickListener {
              when (it.itemId) {
               1 -> toggleDesktop()
               9 -> saveLoginDialog()
               10 -> manageLogins()
+              11 -> { askLogin = !askLogin; prefs.edit().putBoolean("askLogin", askLogin).apply(); toast(if (askLogin) "Will ask which login on a new tab" else "Will ask only for sites with saved logins") }
               6 -> { orient = if (orient == 1) 0 else 1; prefs.edit().putInt("orient", orient).apply(); applyOrientation(); toast(if (orient == 1) "Landscape mode ON" else "Screen orientation: Auto") }
               2 -> showPage(dlPage)
               7 -> openGithubUploadDialog()
