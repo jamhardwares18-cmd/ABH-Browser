@@ -88,7 +88,7 @@ jobs:
           plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
           android {
             namespace = "com.example.ytdl"; compileSdk = 34
-            defaultConfig { applicationId = "com.abh.browser"; minSdk = 29; targetSdk = 34; versionCode = (project.findProperty("vCode") as String?)?.toIntOrNull() ?: 1; versionName = "4.8"; ndk { abiFilters += listOf("arm64-v8a") } }
+            defaultConfig { applicationId = "com.abh.browser"; minSdk = 29; targetSdk = 34; versionCode = (project.findProperty("vCode") as String?)?.toIntOrNull() ?: 1; versionName = "4.9"; ndk { abiFilters += listOf("arm64-v8a") } }
             signingConfigs { create("abh") { storeFile = rootProject.file("abh.keystore"); storePassword = "abhbrowser"; keyAlias = "abh"; keyPassword = "abhbrowser" } }
             buildTypes { getByName("debug") { signingConfig = signingConfigs.getByName("abh") } }
             compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -239,7 +239,7 @@ jobs:
                 <LinearLayout android:id="@+id/rowMaxDl" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Simultaneous downloads" android:textSize="17sp"/><TextView android:id="@+id/maxDlVal" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="3" android:textSize="13sp"/></LinearLayout>
                 <LinearLayout android:id="@+id/rowBattery" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Keep downloading in background" android:textSize="17sp"/><TextView android:id="@+id/batteryVal" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="" android:textSize="13sp"/></LinearLayout>
                 <LinearLayout android:id="@+id/rowUpdate" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Update downloader engine" android:textSize="17sp"/><TextView android:id="@+id/v2" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Run this if downloads fail" android:textSize="13sp"/></LinearLayout>
-                <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="abh browser" android:textSize="17sp"/><TextView android:id="@+id/v3" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version 4.8 (tap for page info)" android:textSize="13sp"/></LinearLayout>
+                <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="abh browser" android:textSize="17sp"/><TextView android:id="@+id/v3" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version 4.9 (tap for page info)" android:textSize="13sp"/></LinearLayout>
               </LinearLayout></ScrollView>
             </LinearLayout>
             <LinearLayout android:id="@+id/tabsPage" android:tag="bg" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:clickable="true" android:visibility="gone">
@@ -626,7 +626,7 @@ jobs:
               w.evaluateJavascript(infoJs) { raw ->
                var linkText = ""; var jsUrl = ""; val pageLinks = HashSet<String>()
                try { val jsStr = JSONTokener(raw).nextValue() as? String; if (!jsStr.isNullOrEmpty()) { val o = JSONObject(jsStr); jsUrl = o.optString("u", ""); if (hitUrl.isEmpty() || jsUrl.isEmpty() || normUrl(jsUrl) == normUrl(hitUrl)) linkText = o.optString("t", ""); val arr = o.optJSONArray("links"); if (arr != null) for (i in 0 until arr.length()) pageLinks.add(normUrl(arr.getString(i))) } } catch (e: Exception) { }
-               val targetUrl = hitUrl.ifEmpty { if (jsUrl.startsWith("http")) jsUrl else "" }; if (targetUrl.isNotEmpty()) { if (mediaKind == 2 && System.currentTimeMillis() - mediaTime < 4000 && !isYt(targetUrl) && mediaHref.isNotEmpty() && normUrl(mediaHref) == normUrl(targetUrl)) longPressVideo(targetUrl, sanitizeName(linkText).ifEmpty { "Video" }, { handleLongPressLink(targetUrl, linkText, pageUrl, pageLinks, pf, webUa) }) else handleLongPressLink(targetUrl, linkText, pageUrl, pageLinks, pf, webUa) }
+               val targetUrl = hitUrl.ifEmpty { if (jsUrl.startsWith("http")) jsUrl else "" }; if (targetUrl.isNotEmpty()) { if (mediaKind == 2 && System.currentTimeMillis() - mediaTime < 4000 && !isYt(targetUrl) && mediaHref.isNotEmpty() && normUrl(mediaHref) == normUrl(targetUrl)) longPressVideo(targetUrl, sanitizeName(linkText).ifEmpty { "Video" }, { handleLongPressLink(targetUrl, linkText, pageUrl, pageLinks, pf, webUa) }) else showLinkMenu(targetUrl, linkText, pageUrl, pageLinks, pf, webUa) }
               }
               hitUrl.isNotEmpty()
              }
@@ -776,6 +776,30 @@ jobs:
             }
            }
 
+           private fun showLinkMenu(url: String, linkText: String, sourceUrl: String, sourceLinks: Set<String>, profile: String, webUa: String) {
+            val name = sanitizeName(linkText).ifEmpty { guessNameFromUrl(url) }
+            val items2 = arrayOf("Download folder", "Download file", "Download text", "Copy text", "Share page")
+            dlg().setTitle(name.take(60)).setItems(items2) { _, i ->
+             when (i) {
+              0 -> handleLongPressLink(url, linkText, sourceUrl, sourceLinks, profile, webUa)
+              1 -> { if (isAudioUrl(url)) startDirectNamed(url, name, sourceUrl, profile, "", true, webUa) else startDirect(url, webUa, null, null, sourceUrl, profile) }
+              2 -> { val body = (linkText.trim().ifEmpty { name }) + "\n\n" + url; val fn = sanitizeName(name).take(60).ifEmpty { "text" } + ".txt"; Thread { val r = saveTextToDownloads(fn, body); runOnUiThread { toast(if (r != null) "Saved: " + r else "Could not save the text file") } }.start() }
+              3 -> { val t = linkText.trim().ifEmpty { url }; (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("text", t)); toast("Text copied") }
+              4 -> { val it2 = Intent(Intent.ACTION_SEND); it2.type = "text/plain"; it2.putExtra(Intent.EXTRA_TEXT, url); startActivity(Intent.createChooser(it2, "Share")) }
+             }
+            }.setNegativeButton("Cancel", null).show()
+           }
+           private fun saveTextToDownloads(fileName: String, text: String): String? {
+            return try {
+             val mime = "text/plain"; val tree = prefs.getString("folder", "") ?: ""; val outName = uniqueSavedName(fileName, "")
+             var uri: Uri? = null
+             if (tree.isNotEmpty()) try { val t = Uri.parse(tree); val parent = DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t)); uri = DocumentsContract.createDocument(contentResolver, parent, mime, outName) } catch (e: Exception) { uri = null }
+             if (uri == null) uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, outName); put(MediaStore.MediaColumns.MIME_TYPE, mime); put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS) })
+             val u = uri ?: return null
+             contentResolver.openOutputStream(u)?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+             outName
+            } catch (e: Exception) { null }
+           }
            private fun handleLongPressLink(url: String, linkText: String, sourceUrl: String, sourceLinks: Set<String>, profile: String, webUa: String) {
             val cleanName = sanitizeName(linkText).ifEmpty { guessNameFromUrl(url) }
             if (isAudioUrl(url)) { dlg().setTitle(cleanName).setMessage("Download this audio file?").setPositiveButton("Download") { _, _ -> startDirectNamed(url, cleanName, sourceUrl, profile, "", true, webUa) }.setNegativeButton("Cancel", null).show(); return }
