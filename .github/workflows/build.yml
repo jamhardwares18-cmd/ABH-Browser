@@ -88,7 +88,7 @@ jobs:
           plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
           android {
             namespace = "com.example.ytdl"; compileSdk = 34
-            defaultConfig { applicationId = "com.abh.browser"; minSdk = 29; targetSdk = 34; versionCode = (project.findProperty("vCode") as String?)?.toIntOrNull() ?: 1; versionName = "5.1"; ndk { abiFilters += listOf("arm64-v8a") } }
+            defaultConfig { applicationId = "com.abh.browser"; minSdk = 29; targetSdk = 34; versionCode = (project.findProperty("vCode") as String?)?.toIntOrNull() ?: 1; versionName = "5.2"; ndk { abiFilters += listOf("arm64-v8a") } }
             signingConfigs { create("abh") { storeFile = rootProject.file("abh.keystore"); storePassword = "abhbrowser"; keyAlias = "abh"; keyPassword = "abhbrowser" } }
             buildTypes { getByName("debug") { signingConfig = signingConfigs.getByName("abh") } }
             compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -239,7 +239,7 @@ jobs:
                 <LinearLayout android:id="@+id/rowMaxDl" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Simultaneous downloads" android:textSize="17sp"/><TextView android:id="@+id/maxDlVal" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="3" android:textSize="13sp"/></LinearLayout>
                 <LinearLayout android:id="@+id/rowBattery" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Keep downloading in background" android:textSize="17sp"/><TextView android:id="@+id/batteryVal" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="" android:textSize="13sp"/></LinearLayout>
                 <LinearLayout android:id="@+id/rowUpdate" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Update downloader engine" android:textSize="17sp"/><TextView android:id="@+id/v2" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Run this if downloads fail" android:textSize="13sp"/></LinearLayout>
-                <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ABH Browser" android:textSize="17sp"/><TextView android:id="@+id/v3" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version 5.1 (tap for page info)" android:textSize="13sp"/></LinearLayout>
+                <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="true" android:background="?android:attr/selectableItemBackground"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ABH Browser" android:textSize="17sp"/><TextView android:id="@+id/v3" android:tag="sec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Version 5.2 (tap for page info)" android:textSize="13sp"/></LinearLayout>
               </LinearLayout></ScrollView>
             </LinearLayout>
             <LinearLayout android:id="@+id/tabsPage" android:tag="bg" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:clickable="true" android:visibility="gone">
@@ -345,6 +345,7 @@ jobs:
           const val MOBILE_UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
           const val DESK_JS = """(function(){if(navigator.userAgent.indexOf('X11; Linux x86_64')<0)return;function fix(){var h=document.head||document.documentElement;if(!h)return;var ms=document.querySelectorAll('meta[name=viewport]');if(ms.length===1&&ms[0].__abh&&ms[0].getAttribute('content')==='width=1024')return;for(var i=0;i<ms.length;i++){ms[i].parentNode.removeChild(ms[i]);}var m=document.createElement('meta');m.setAttribute('name','viewport');m.setAttribute('content','width=1024');m.__abh=1;h.appendChild(m);try{ABH.onViewportFixed();}catch(e){}}fix();new MutationObserver(fix).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['content','name']});})();"""
           const val CLAMP_JS = """(function(){if(window.__abhClamp)return;window.__abhClamp=1;function c(){var e=document.scrollingElement||document.documentElement;var mx=Math.max(0,e.scrollWidth-window.innerWidth),my=Math.max(0,e.scrollHeight-window.innerHeight);var x=window.scrollX,y=window.scrollY;if(x>mx+1||y>my+1)window.scrollTo(Math.min(x,mx),Math.min(y,my));}window.addEventListener('scroll',c,{passive:true,capture:true});document.addEventListener('scroll',c,{passive:true,capture:true});})();"""
+          const val BEST_JS = """(function(){if(window.__abhBest)return;function abs(u){try{return new URL(u,location.href).href;}catch(e){return '';}}window.__abhBest=function(im){var c=[];function add(u,w){u=abs(u);if(u&&u.indexOf('http')===0)c.push({u:u,w:w||0});}function ps(ss){if(!ss)return;ss.split(',').forEach(function(p){var t=p.trim().split(/\s+/);if(!t[0])return;var w=0;if(t[1]){var m=t[1].match(/^([0-9.]+)(w|x)/);if(m)w=m[2]==='w'?parseFloat(m[1]):parseFloat(m[1])*1000;}add(t[0],w);});}try{var an=im.closest('a[href]');if(an){var h=an.href.split(/[?#]/)[0].toLowerCase();var ex=h.substring(h.lastIndexOf('.')+1);if(['jpg','jpeg','png','webp','gif','avif'].indexOf(ex)>=0)add(an.href,200000);}}catch(e){}['data-original','data-full','data-large','data-zoom-src','data-hires','data-highres','data-fullsrc','data-orig-file','data-large-file','data-src','data-lazy-src'].forEach(function(k){var v=im.getAttribute(k);if(v)add(v,100000);});ps(im.getAttribute('srcset'));ps(im.getAttribute('data-srcset'));try{var pic=im.closest('picture');if(pic){var ss=pic.querySelectorAll('source');for(var i=0;i<ss.length;i++){ps(ss[i].getAttribute('srcset'));}}}catch(e){}add(im.currentSrc||im.src,im.naturalWidth||1);var ex2=[];c.forEach(function(x){var u2=x.u.replace(/-\d+x\d+(?=\.(?:jpe?g|png|webp|gif))/i,'');if(u2!==x.u)ex2.push({u:u2,w:x.w+150000});if(x.u.indexOf('googleusercontent.com')>0||x.u.indexOf('ggpht.com')>0){var k=x.u.search(/=[swh]\d/);if(k>0)ex2.push({u:x.u.slice(0,k)+'=s0',w:x.w+150000});}});c=c.concat(ex2);c.sort(function(a,b){return b.w-a.w;});var seen={},out=[];c.forEach(function(x){if(!seen[x.u]){seen[x.u]=1;out.push(x.u);}});return {u:out[0]||'',alts:out.slice(0,6)};};})();"""
           const val MEDIA_JS = """(function(){if(window.__abhMedia)return;window.__abhMedia=1;function big(im){try{var r=im.getBoundingClientRect();return r.width>=110&&r.height>=60;}catch(e){return false;}}function hasVid(){return !!document.querySelector('video,meta[property="og:video"],meta[property="og:video:url"],meta[name="twitter:player"],meta[property="og:type"][content*="video"]');}document.addEventListener('touchstart',function(e){var t=e.target;if(!t||!t.closest)return;var kind=0,href='';try{var a=t.closest('a[href]');if(a&&!a.closest('nav,header,footer')){var im=a.querySelector('img'),vd=a.querySelector('video'),h=a.href||'',tx=(a.innerText||a.textContent||'');var vlike=/(video|watch|view|embed|movie|clip|play|\/v\/|\/vid)/i.test(h)||/\b\d{1,2}:\d{2}(:\d{2})?\b/.test(tx);var pa=a.parentElement,pim=pa?pa.querySelector('img'):null;if(vd||(im&&big(im)&&vlike)||(!im&&vlike&&pim&&big(pim))){kind=2;href=h;}}if(!kind){var pl=t.closest('video,[class*="player" i],[id*="player" i],.video-js,.jwplayer,.plyr');if(pl&&(pl.tagName==='VIDEO'||pl.querySelector('video')||hasVid())&&!a){kind=1;}}if(!kind&&!a&&t.closest('h1,h2,[class*="title" i],[id*="title" i]')&&hasVid()){kind=3;}}catch(x){}try{ABH.setMediaHit(kind,href);}catch(x){}},true);})();"""
           const val SNIFF_JS = """(function(){var out=[],seen={};function add(u,l){if(!u)return;try{u=new URL(u,location.href).href;}catch(e){return;}if(u.indexOf('http')!==0)return;if(seen[u])return;seen[u]=1;out.push({u:u,l:l||''});}var vs=document.querySelectorAll('video');for(var i=0;i<vs.length;i++){add(vs[i].currentSrc,'player');add(vs[i].getAttribute('src'),'player');var ss=vs[i].querySelectorAll('source');for(var j=0;j<ss.length;j++)add(ss[j].getAttribute('src'),ss[j].getAttribute('label')||ss[j].getAttribute('title')||'');}var re=/https?:\\?\/\\?\/[^'"\s<>\\]+?\.(?:mp4|m3u8|webm|mpd)(?:\?[^'"\s<>\\]*)?/gi;var tx=document.documentElement.innerHTML,m,n=0;while((m=re.exec(tx))!==null&&n<80){add(m[0].replace(/\\\//g,'/'),'');n++;}return JSON.stringify(out);})();"""
           const val TITLE_JS = """(function(){if(window.__abhTitleHooked)return;window.__abhTitleHooked=1;document.addEventListener('touchstart',function(e){var t=e.target,h=false;try{h=!!(t&&t.closest&&t.closest('h1,h2,[class*="title" i],[id="title"]'));}catch(x){}try{ABH.setTitleHit(h);}catch(x){}},true);})();"""
@@ -533,7 +534,7 @@ jobs:
            }
 
            private fun injectSiteHelper(w: WebView?) {
-            if (w != null && (w.url ?: "").contains("youtube.com")) w.evaluateJavascript(TITLE_JS, null) else if (w != null) w.evaluateJavascript(MEDIA_JS, null)
+            if (w != null && (w.url ?: "").contains("youtube.com")) w.evaluateJavascript(TITLE_JS, null) else if (w != null) w.evaluateJavascript(MEDIA_JS, null); if (w != null) w.evaluateJavascript(BEST_JS, null)
             if (w == null) return
             val js = """
             (function(){
@@ -559,7 +560,7 @@ jobs:
              function fMp3(el){if(!el)return '';var at=['data-src','data-url','data-file','data-mp3','data-audio','onclick'];for(var i=0;i<at.length;i++){var v=el.getAttribute(at[i])||'';var m=v.match(/https?:\/\/[^'"\s)]+\.(?:mp3|m4a|flac|wav|aac|ogg|opus)(?:\?[^'"\s)]*)?/i);if(m)return m[0];var m2=v.match(/['"]([^'"]+\.(?:mp3|m4a|flac|wav|aac|ogg|opus)(?:\?[^'"]*)?)['"]/i);if(m2){try{return new URL(m2[1],location.href).href;}catch(e){}}}return '';}
              function fUrl(el){if(!el)return '';var a=el.closest?el.closest('a[href]'):null;if(a&&a.href&&a.href.indexOf('http')===0)return a.href;var oc=el.getAttribute?(el.getAttribute('onclick')||''):'';if(!oc&&el.parentElement)oc=el.parentElement.getAttribute('onclick')||'';var m=oc.match(/['"]((?:https?:\/\/|\/|\?)[^'"]+)['"]/);if(m){try{return new URL(m[1],location.href).href;}catch(e){}}return '';}
              function fByT(title){var key=nk(title);if(!key||key.length<3)return '';var as=document.querySelectorAll('a[href]');for(var i=0;i<as.length;i++){var h=as[i].href;if(!isAud(h))continue;var fk=nk(decodeURIComponent(h.split('#')[0].split('?')[0].split('/').pop()||''));if(fk&&(fk===key||fk.indexOf(key)>=0||key.indexOf(fk)>=0))return h;}var re=/['"]([^'"\s<>]+\.(?:mp3|m4a|flac|wav|aac|ogg|opus)(?:\?[^'"\s<>]*)?)['"]/ig,sc=document.scripts;for(var s=0;s<sc.length;s++){var tx=sc[s].textContent||'';if(tx.length>300000)continue;re.lastIndex=0;var m;while((m=re.exec(tx))!==null){var rw=m[1],fk2=nk(decodeURIComponent(rw.split('#')[0].split('?')[0].split('/').pop()||''));if(fk2&&(fk2===key||fk2.indexOf(key)>=0||key.indexOf(fk2)>=0)){try{return new URL(rw,location.href).href;}catch(e){}}}}return '';}
-             document.addEventListener('touchstart',function(e){var t=e.target,a=t&&t.closest?t.closest('a'):null,row=fRow(a||t);var u=(a&&a.href&&a.href.indexOf('http')===0)?a.href:fUrl(t),tx=a?(a.innerText||a.textContent||a.title||'').trim():'';if(isJk(tx))tx=rTitle(row,a,a||t);window.__abhLastUrl=u||'';window.__abhLastText=tx||'';try{var im0=t&&t.closest?t.closest('img'):null;window.__abhLastImg=im0?(im0.currentSrc||im0.src||''):'';}catch(x){}},true);
+             document.addEventListener('touchstart',function(e){var t=e.target,a=t&&t.closest?t.closest('a'):null,row=fRow(a||t);var u=(a&&a.href&&a.href.indexOf('http')===0)?a.href:fUrl(t),tx=a?(a.innerText||a.textContent||a.title||'').trim():'';if(isJk(tx))tx=rTitle(row,a,a||t);window.__abhLastUrl=u||'';window.__abhLastText=tx||'';try{var im0=t&&t.closest?t.closest('img'):null;if(im0){var bi=window.__abhBest?window.__abhBest(im0):null;window.__abhLastImg=bi&&bi.u?bi.u:(im0.currentSrc||im0.src||'');window.__abhImgAlts=bi?bi.alts:[];}else{window.__abhLastImg='';window.__abhImgAlts=[];}}catch(x){}},true);
              document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var a=t.closest('a'),row=fRow(a||t),dl=row?rDl(row,a):null;if(dl&&(isPlay(t)||(a&&isPlay(a))))return;if(a&&a.href){var tx=(a.innerText||a.textContent||a.title||'').trim(),rn=!isJk(tx)?tx:rTitle(row,a,a);if(isAud(a.href)){e.preventDefault();e.stopPropagation();ABH.onAudioLink(a.href,rn);return;}var eb=fMp3(a)||fMp3(t);if(eb){e.preventDefault();e.stopPropagation();ABH.onAudioLink(eb,rn);return;}var hl=(a.getAttribute('href')||'').trim().toLowerCase(),isSc=!hl||hl==='#'||hl.indexOf('javascript:')===0||hl.indexOf('play')>=0;if(dl&&(isSc||row.querySelector('img[src*="play" i],img[alt*="play" i]')||isAud(dl.href))){e.preventDefault();e.stopPropagation();ABH.onAudioLink(dl.href,rn);return;}if(isSc&&!isJk(rn)){var m1=fByT(rn);if(m1){e.preventDefault();e.stopPropagation();ABH.onAudioLink(m1,rn);return;}}if(rn)ABH.setPendingName(rn);}else{var mp3=fMp3(t)||(row?fMp3(row):'');if(mp3){e.preventDefault();e.stopPropagation();var n2=(t.innerText||t.textContent||'').trim();ABH.onAudioLink(mp3,!isJk(n2)?n2:rTitle(row,null,t));return;}var ct=(t.innerText||t.textContent||'').trim();if(!isJk(ct)){if(dl&&(row.querySelector('img[src*="play" i],img[alt*="play" i]')||isAud(dl.href))){e.preventDefault();e.stopPropagation();ABH.onAudioLink(dl.href,rTitle(row,null,t)||ct);return;}var m2=fByT(ct);if(m2){e.preventDefault();e.stopPropagation();ABH.onAudioLink(m2,ct);}}}},true);
             })();
             """.trimIndent()
@@ -621,7 +622,7 @@ jobs:
              else if (exs.isEmpty() && (mediaKind == 1 || mediaKind == 3) && System.currentTimeMillis() - mediaTime < 4000 && !isYt(w.url ?: "") && (w.url ?: "").startsWith("http")) { longPressVideo(w.url ?: "", w.title ?: "Video"); true }
              else if (mediaKind == 2 && System.currentTimeMillis() - mediaTime < 4000 && mediaHref.startsWith("http") && !isYt(mediaHref)) { val mh = mediaHref; val srcU = w.url ?: ""; val uaX = w.settings.userAgentString ?: MOBILE_UA; longPressVideo(mh, "Video", { handleLongPressLink(mh, "", srcU, HashSet<String>(), pf, uaX) }); true }
              else {
-              val infoJs = "(function(){var as=document.querySelectorAll('a[href]');var ls=[];for(var i=0;i<as.length;i++){var h=as[i].href;if(h&&h.indexOf('http')===0)ls.push(h.split('#')[0]);}return JSON.stringify({t:window.__abhLastText||'',u:window.__abhLastUrl||'',i:window.__abhLastImg||'',links:ls});})();"
+              val infoJs = "(function(){var as=document.querySelectorAll('a[href]');var ls=[];for(var i=0;i<as.length;i++){var h=as[i].href;if(h&&h.indexOf('http')===0)ls.push(h.split('#')[0]);}return JSON.stringify({t:window.__abhLastText||'',u:window.__abhLastUrl||'',i:window.__abhLastImg||'',ia:window.__abhImgAlts||[],links:ls});})();"
             val pageUrl = w.url ?: ""; val webUa = w.settings.userAgentString ?: MOBILE_UA; val hitUrl = if (ex != null && (ex.startsWith("http://") || ex.startsWith("https://"))) ex else ""
             if (t == WebView.HitTestResult.EDIT_TEXT_TYPE) { false }
             else if (skipMenuOnce) { skipMenuOnce = false; false }
@@ -629,8 +630,8 @@ jobs:
              val isImgOnly = t == WebView.HitTestResult.IMAGE_TYPE
              w.evaluateJavascript(infoJs) { raw ->
               var linkText = ""; var jsUrl = ""; var jsImg = ""; val pageLinks = HashSet<String>()
-              try { val jsStr = JSONTokener(raw).nextValue() as? String; if (!jsStr.isNullOrEmpty()) { val o = JSONObject(jsStr); jsUrl = o.optString("u", ""); jsImg = o.optString("i", ""); if (hitUrl.isEmpty() || jsUrl.isEmpty() || normUrl(jsUrl) == normUrl(hitUrl)) linkText = o.optString("t", ""); val arr = o.optJSONArray("links"); if (arr != null) for (i in 0 until arr.length()) pageLinks.add(normUrl(arr.getString(i))) } } catch (e: Exception) { }
-              val imgUrl = if (isImgOnly && hitUrl.isNotEmpty()) hitUrl else jsImg
+              try { val jsStr = JSONTokener(raw).nextValue() as? String; if (!jsStr.isNullOrEmpty()) { val o = JSONObject(jsStr); jsUrl = o.optString("u", ""); jsImg = o.optString("i", ""); val iaA = o.optJSONArray("ia"); val altL = ArrayList<String>(); if (iaA != null) for (k2 in 0 until iaA.length()) altL.add(iaA.getString(k2)); imgAlts = altL; if (hitUrl.isEmpty() || jsUrl.isEmpty() || normUrl(jsUrl) == normUrl(hitUrl)) linkText = o.optString("t", ""); val arr = o.optJSONArray("links"); if (arr != null) for (i in 0 until arr.length()) pageLinks.add(normUrl(arr.getString(i))) } } catch (e: Exception) { }
+              val imgUrl = if (jsImg.isNotEmpty()) jsImg else if (isImgOnly) hitUrl else ""
               val targetUrl = if (isImgOnly) "" else hitUrl.ifEmpty { if (jsUrl.startsWith("http")) jsUrl else "" }
               if (targetUrl.isNotEmpty()) { if (mediaKind == 2 && System.currentTimeMillis() - mediaTime < 4000 && !isYt(targetUrl) && mediaHref.isNotEmpty() && normUrl(mediaHref) == normUrl(targetUrl)) longPressVideo(targetUrl, sanitizeName(linkText).ifEmpty { "Video" }, { handleLongPressLink(targetUrl, linkText, pageUrl, pageLinks, pf, webUa) }) else showLinkMenu(targetUrl, linkText, pageUrl, pageLinks, pf, webUa, imgUrl) }
               else if (imgUrl.startsWith("http")) showImageMenu(imgUrl, pageUrl, pf, webUa)
@@ -793,9 +794,10 @@ jobs:
              val text = try { (JSONTokener(raw).nextValue() as? String) ?: "" } catch (e: Exception) { "" }
              if (text.isBlank()) { toast("No text found on this page") }
              else {
-              val base = sanitizeName(title.ifEmpty { Uri.parse(pageUrl).host ?: "page" }).take(60).ifEmpty { "page" }
-              val body = text + "\n\n" + pageUrl
-              Thread { val r = saveTextToDownloads(base + ".txt", body); runOnUiThread { toast(if (r != null) "Saved: " + r else "Could not save the text file") } }.start()
+              val seg = Uri.parse(pageUrl).lastPathSegment ?: ""; val rawFile = (title.isEmpty() || title.startsWith("http") || title.contains("/")) && seg.contains('.')
+              val fname = if (rawFile) sanitizeName(seg).take(80) else sanitizeName(title.ifEmpty { Uri.parse(pageUrl).host ?: "page" }).take(60).ifEmpty { "page" } + ".txt"
+              val body = if (rawFile) text else text + "\n\n" + pageUrl
+              Thread { val r = saveTextToDownloads(fname, body); runOnUiThread { toast(if (r != null) "Saved: " + r else "Could not save the text file") } }.start()
              }
             }
            }
@@ -811,16 +813,35 @@ jobs:
              }
             }, 900)
            }
+           private fun downloadBestImage(imgUrl: String, page: String, profile: String, ua: String) {
+            val alts = ArrayList<String>(imgAlts); if (imgUrl.isNotEmpty() && imgUrl !in alts) alts.add(imgUrl)
+            toast("Finding the best quality...")
+            Thread {
+             var chosen = ""; var ctype = ""
+             for (u in alts.take(6)) { try { val c = openFollow(u, ua, 0L, profile, page); val ct = (c.contentType ?: "").lowercase(Locale.US); c.disconnect(); if (ct.startsWith("image/")) { chosen = u; ctype = ct.substringBefore(';'); break } } catch (e: Exception) { } }
+             val fin = chosen.ifEmpty { imgUrl }
+             runOnUiThread { startDirect(fin, ua, null, ctype.ifEmpty { "image/jpeg" }, page, profile) }
+            }.start()
+           }
            private fun showTextMenu(w: WebView, pageUrl: String) {
-            val items2 = arrayOf("Download text", "Select text (copy / select all / share)", "Share page")
-            dlg().setTitle((w.title ?: pageUrl).take(60)).setItems(items2) { _, i ->
-             when (i) { 0 -> downloadPageText(w); 1 -> selectTextNative(w, ""); 2 -> shareUrl(pageUrl) }
+            val seg = Uri.parse(pageUrl).lastPathSegment ?: ""
+            val fileLike = pageUrl.startsWith("http") && seg.contains('.') && seg.substringAfterLast('.').length in 1..5
+            val labels = ArrayList<String>(); val acts = ArrayList<Int>()
+            if (fileLike) { labels.add("Download this file (" + seg.take(30) + ")"); acts.add(3) }
+            labels.add("Download text"); acts.add(0); labels.add("Select text (copy / select all / share)"); acts.add(1); labels.add("Share page"); acts.add(2)
+            dlg().setTitle((w.title ?: pageUrl).take(60)).setItems(labels.toTypedArray()) { _, i ->
+             when (acts[i]) {
+              0 -> downloadPageText(w)
+              1 -> selectTextNative(w, "")
+              2 -> shareUrl(pageUrl)
+              3 -> startDirect(pageUrl, w.settings.userAgentString ?: MOBILE_UA, null, null, pageUrl, tabs.getOrNull(cur)?.profile ?: "")
+             }
             }.setNegativeButton("Cancel", null).show()
            }
            private fun showImageMenu(imgUrl: String, page: String, profile: String, ua: String) {
-            val items2 = arrayOf("Download image", "Share image link")
+            val items2 = arrayOf("Download image (best quality)", "Download image (as shown)", "Share image link")
             dlg().setTitle("Image").setItems(items2) { _, i ->
-             when (i) { 0 -> startDirect(imgUrl, ua, null, "image/jpeg", page, profile); 1 -> shareUrl(imgUrl) }
+             when (i) { 0 -> downloadBestImage(imgUrl, page, profile, ua); 1 -> startDirect(imgUrl, ua, null, "image/jpeg", page, profile); 2 -> shareUrl(imgUrl) }
             }.setNegativeButton("Cancel", null).show()
            }
            private fun showLinkMenu(url: String, linkText: String, sourceUrl: String, sourceLinks: Set<String>, profile: String, webUa: String, imgUrl: String = "") {
@@ -828,13 +849,13 @@ jobs:
             val isFile = urlExt(url) in FILE_EXTS
             val labels = ArrayList<String>(); val acts = ArrayList<Int>()
             if (isFile) { labels.add("Download file"); acts.add(1) } else { labels.add("Download folder"); acts.add(0) }
-            if (imgUrl.startsWith("http") && !isFile) { labels.add("Download image"); acts.add(5) }
+            if (imgUrl.startsWith("http") && !isFile) { labels.add("Download image (best quality)"); acts.add(5) }
             labels.add("Download text"); acts.add(2); labels.add("Select text (copy / select all / share)"); acts.add(3); labels.add("Share page"); acts.add(4)
             dlg().setTitle(name.take(60)).setItems(labels.toTypedArray()) { _, i ->
              when (acts[i]) {
               0 -> handleLongPressLink(url, linkText, sourceUrl, sourceLinks, profile, webUa)
               1 -> { if (isAudioUrl(url)) startDirectNamed(url, name, sourceUrl, profile, "", true, webUa) else startDirect(url, webUa, null, null, sourceUrl, profile) }
-              5 -> startDirect(imgUrl, webUa, null, "image/jpeg", sourceUrl, profile)
+              5 -> downloadBestImage(imgUrl, sourceUrl, profile, webUa)
               2 -> { val ww = tabs.getOrNull(cur)?.web; if (ww != null) downloadPageText(ww) }
               3 -> { val ww = tabs.getOrNull(cur)?.web; if (ww != null) selectTextNative(ww, linkText.trim().ifEmpty { url }) }
               4 -> shareUrl(url)
@@ -1353,7 +1374,7 @@ jobs:
             }.start()
            }
 
-            private var askLogin = false; private var dmethod = 0; @Volatile private var lastTx = 0f; @Volatile private var lastTy = 0f; @Volatile private var skipMenuOnce = false; private val scanCount = java.util.concurrent.atomic.AtomicInteger(0); private var svcOn = false; private var lastNotifText = ""
+            private var askLogin = false; private var dmethod = 0; @Volatile private var imgAlts: List<String> = emptyList(); @Volatile private var lastTx = 0f; @Volatile private var lastTy = 0f; @Volatile private var skipMenuOnce = false; private val scanCount = java.util.concurrent.atomic.AtomicInteger(0); private var svcOn = false; private var lastNotifText = ""
            private val ticker = object : Runnable { override fun run() { try { tickService() } catch (e: Exception) { }; mainHandler.postDelayed(this, 1500) } }
            private fun applyMaxDl() { val n = prefs.getInt("maxdl", 3).coerceIn(1, 10); try { if (n > exec.maximumPoolSize) { exec.maximumPoolSize = n; exec.corePoolSize = n } else { exec.corePoolSize = n; exec.maximumPoolSize = n } } catch (e: Exception) { } }
            private fun askNotifPerm() { if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) try { requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 82) } catch (e: Exception) { } }
